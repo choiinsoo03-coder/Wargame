@@ -5,7 +5,7 @@ query: SELECT * FROM users WHERE uid='' and upw='';
 => UNION을 사용하면 두 테이블을 합쳐서 검색이 가능하다.
 
 1. 해당 테이블의 컬럼 개수를 모른다면 아무 값을 넣어 개수를 파악할 필요가 있음
-ex) ' UNION 1,2,3,4 -- <-마지막에 공백이 중요함
+ex) ' UNION SELECT 1,2,3,4 -- <-마지막에 공백이 중요함
 1,2,3,4,5 등 크기를 늘리면서 칼럼의 수를 파악
 
 2. 해당 테이블의 이름을 찾을 필요가 있음
@@ -16,5 +16,55 @@ ex) ' UNION SELECT 1,table_name,3,4 FROM information_schema.tables WHERE table_s
 
 3. 해당 테이블의 열 이름을 구할 필요가 있음
 ex) ' UNION SELECT 1,column_name,3,4 FROM information_schema.columns WHERE table_name="찾은 테이블 이름" -- 
+
+4. 알아낸 컬럼으로 실제 값(플래그) 꺼내기
+
+
+문제가 되는 웹 로그 흔적
+UNION SELECT, -- , ' ,
+union이나 select만 막을 경우 오탐할 가능성이 있음 -> Prepared Statement로 방어하는게 효과적
+
+
+Prepared Statement => 들어갈 형식을 정함
+Parameter Binding => 나중에 전달해줌
+
+왜 안전한가? 해당 값이 데이터로만 인식되기 때문에 sql injection이 불가능
+ㄴ못 막는 경우가 존재함
+  ㄴ 컬럼이나 테이블 이름 등을 사용하는 경우 --> if문으로 하드코딩을 할 필요가 있음
+  ㄴ 개발자가 임의로 만든 저장 프로시저
+      ㄴ information_schema를 뒤지는 방식으로 찾을 수 있음
+
+문제 코드 
+query = f"SELECT * FROM users WHERE uid='{uid}' and upw='{upw}'"
+안전한 코드
+query = "SELECT * FROM users WHERE uid=%s and upw=%s"  <= prepared statement
+cur.execute(query, (uid, upw))  <= parameter binding
+
+
+
+
+
+
+***********information_schema*************
+
+db가 자기 자신의 구조를 저장해두는 DB (MySQL 표준)
+
+1. information_schema.schemata   → DB 목록 <-FROM에 쓰는 값
+   - 컬럼: schema_name <-SELECTION에 쓰는 값
+
+2. information_schema.tables     → 테이블 목록
+   - 컬럼: table_name, table_schema
+
+3. information_schema.columns    → 컬럼 목록
+   - 컬럼: column_name, table_name, table_schema 
+
+
+
+
+
+
+
+
+
 
 
